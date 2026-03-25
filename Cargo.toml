@@ -1,0 +1,6 @@
+[package]
+name = "bandcamp-stats"
+private = false
+edition = "2024"
+
+[dependencies]
