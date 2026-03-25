@@ -4,3 +4,8 @@ private = false
 edition = "2024"
 
 [dependencies]
+anyhow = "1.0.102"
+reqwest = "0.13.2"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
+tokio = { version = "1.50.0", features = ["macros", "rt-multi-thread"] }
