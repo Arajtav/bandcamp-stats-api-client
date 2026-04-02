@@ -1,3 +1,5 @@
+pub mod shared;
+
 pub mod plays;
 
 mod client;

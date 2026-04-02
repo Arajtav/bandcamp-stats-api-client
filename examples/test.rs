@@ -1,4 +1,5 @@
 use bandcamp_stats::Client;
+use chrono::Utc;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -9,12 +10,14 @@ async fn main() -> anyhow::Result<()> {
 
     let client = Client::new(&identity)?;
 
-    let plays = client.plays(&user_id, &band_id, true).await?;
+    let plays = client
+        .plays(&user_id, &band_id, false, Some(Utc::now()))
+        .await?;
 
-    let mut tracks: Vec<(i32, String)> = plays
+    let mut tracks: Vec<_> = plays
         .breakout_data
         .into_iter()
-        .map(|f| (f.data.into_iter().map(|g| g.total).sum(), f.title))
+        .map(|f| (f.data.into_iter().map(|g| g.total).sum::<i64>(), f.title))
         .collect();
     tracks.sort_unstable_by_key(|t| -t.0);
     println!("{tracks:?}");

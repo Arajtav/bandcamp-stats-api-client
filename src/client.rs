@@ -1,4 +1,9 @@
-use crate::plays::Plays;
+use chrono::{DateTime, Utc};
+
+use crate::{
+    plays::PlaysBreakout,
+    shared::{ApiResponse, StatsEnvelope, api_url},
+};
 
 #[derive(Debug, Clone)]
 pub struct Client {
@@ -25,17 +30,22 @@ impl Client {
         user_id: &str,
         band_id: &str,
         alltime: bool,
-    ) -> Result<Plays, anyhow::Error> {
-        let alltime = i32::from(alltime);
-
-        let response = self.client.get(format!("https://bandcamp.com/api/bandstats/2/plays?user_id={user_id}&band_id={band_id}&alltime={alltime}")).send().await?;
-        let text = response.text().await?;
-
-        #[derive(serde::Deserialize)]
-        struct PlaysResponse {
-            g: Plays,
+        end_date: Option<DateTime<Utc>>,
+    ) -> Result<StatsEnvelope<PlaysBreakout>, anyhow::Error> {
+        let mut params = vec![("user_id", user_id), ("band_id", band_id)];
+        if alltime {
+            params.push(("alltime", "1"));
         }
 
-        Ok(serde_json::from_str::<PlaysResponse>(&text)?.g)
+        let end_date = end_date.map(|ed| ed.timestamp().to_string());
+        if let Some(end_date) = &end_date {
+            params.push(("end_date", end_date));
+        }
+
+        let url = api_url("plays", &params);
+        let response = self.client.get(url).send().await?;
+        let text = response.text().await?;
+
+        Ok(serde_json::from_str::<ApiResponse<_>>(&text)?.inner)
     }
 }
