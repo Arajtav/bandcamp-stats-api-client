@@ -8,12 +8,13 @@ pub(crate) struct ApiResponse<T> {
     pub inner: StatsEnvelope<T>,
 }
 
-#[derive(Debug, Deserialize, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Deserialize, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct TimeSpan {
     #[serde(rename = "beg_date", with = "chrono::serde::ts_seconds")]
     pub start: DateTime<Utc>,
     #[serde(rename = "end_date", with = "chrono::serde::ts_seconds")]
     pub end: DateTime<Utc>,
+    pub resolution: String,
 }
 
 fn ts_seconds_vec<'de, D>(deserializer: D) -> Result<Vec<DateTime<Utc>>, D::Error>
@@ -43,8 +44,6 @@ pub struct StatsEnvelope<T> {
 
     #[serde(flatten)]
     pub timespan: TimeSpan,
-
-    pub resolution: String,
 
     #[serde(deserialize_with = "ts_seconds_vec")]
     pub dates: Vec<DateTime<Utc>>,
